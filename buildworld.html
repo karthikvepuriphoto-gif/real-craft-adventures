@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><script src="mobile.js"></script><script src="survival.js" defer></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><script src="mobile.js"></script><script src="survival.js" defer></script><script src="tntglide.js" defer></script>
 <link rel="icon" href="data:,">
 <title>Build World · Real Craft Adventures</title>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
@@ -27,7 +27,7 @@ button.go{background:#43a047;color:#fff}
 #joy{position:fixed;left:24px;bottom:24px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.25);border:4px solid rgba(0,0,0,.5);z-index:5}
 #knob{position:absolute;left:45px;top:45px;width:60px;height:60px;border-radius:50%;background:#ffeb3b;border:3px solid #000}
 #right{position:fixed;right:12px;bottom:24px;display:flex;flex-direction:column;gap:8px;z-index:5}
-#right button{width:70px;height:70px;font-size:22px;padding:0;border-radius:12px}
+#right button{width:70px;height:70px;font-size:22px;padding:0;border-radius:12px}#btnGlide.on{background:#66bb6a;outline:3px solid #ffeb3b}body.riding #btnGlide,body.flying #btnGlide{opacity:.35}
 #hotbar{position:fixed;left:190px;right:100px;bottom:24px;display:flex;gap:6px;flex-wrap:nowrap;padding:6px;z-index:6;overflow-x:auto;overflow-y:hidden;touch-action:pan-x;background:rgba(0,0,0,.45);border:3px solid #000;border-radius:10px}
 #hotbar .hb{flex:0 0 52px;width:52px;height:52px;font-size:14px;padding:0;min-height:44px;border-radius:6px;position:relative}
 #hotbar .hb.on{outline:3px solid #ffeb3b;outline-offset:1px}
@@ -93,13 +93,14 @@ body.realm #adv{top:120px}html.phone body.realm #adv{top:calc(48px + env(safe-ar
 <div id="joy"><div id="knob"></div></div>
 <div id="right">
  <button id="btnJump" title="Jump">⬆️</button>
+ <button id="btnGlide" title="Hold to glide">🪂</button>
  <button id="btnFly" title="Fly">🕊️</button>
  <button id="btnAction" class="go" title="Place or break">✋</button>
 </div>
 <div id="look">👉 Drag to look · tap to build</div>
 <div id="zoom"><button id="zIn" title="Zoom in">➕</button><button id="zOut" title="Zoom out">➖</button></div>
 <div id="help" class="hidden"><div class="card"><h3>🌍 How to play</h3>
-🕹️ <b>Move:</b> drag the round stick (bottom left)<br>👉 <b>Look:</b> drag anywhere on the world<br>👆 <b>Build:</b> tap a block. <b>🧱 Place</b> adds a block, <b>⛏️ Break</b> removes one<br>🎨 <b>Pick a block</b> from the bar at the bottom<br>⬆️ <b>Jump</b> · 🕊️ <b>Fly</b> · ➕➖ <b>Zoom</b><br>⛏️ <b>Mine:</b> tap ⛏️ Mine, then hold ⛏️ Break on a block. Deeper = rarer minerals! 🛗 Elevator or the wooden ramp brings you back up<br>⚒️ <b>Craft:</b> 🎒 Bag → open your gift, make a 🛠️ Crafting Table, place it and tap it for tools<br>🏕️ <b>Survival</b> (button at the top, optional): eat to keep ⚡ energy up, build a shelter with a bed, door and torches before night, then 😴 Sleep. No monsters!<br>🌀 <b>Portal:</b> craft 14 frames + a crystal, build it, walk in!<br>🚀 <b>Go to</b> any <span class="htn">Lincoln</span> place: landmarks, parks, the Airport…<br>🚁 <b>Helicopter:</b> walk up and tap <b>Get in</b>. Hold ⬆️ Up, stick to fly<br>✈️ <b>Plane</b> at the Airport: hold ⏩ Faster to take off, stick to steer<br>🗺️ <b>Top view</b> looks down on the city · ⭐ fly through gold rings!<br>🔁 <b>Tricks</b> in the plane: Loop, Roll, Flip, Spin and colored 💨 Smoke!<br>🌍 <b>World Trip</b> (in the plane): fly to Paris, India, the USA<span id="htFam"> and family</span>! 🛂 Collect passport stamps<br>🏠 <b>Fly Home</b> brings you back to <span class="htn">Lincoln</span> anytime<br>🔒 Locked blocks unlock when you do real quests!<br><br><button class="go" id="helpOk" style="font-size:12px">Let's build!</button></div></div>
+🕹️ <b>Move:</b> drag the round stick (bottom left)<br>👉 <b>Look:</b> drag anywhere on the world<br>👆 <b>Build:</b> tap a block. <b>🧱 Place</b> adds a block, <b>⛏️ Break</b> removes one<br>🎨 <b>Pick a block</b> from the bar at the bottom<br>⬆️ <b>Jump</b> · 🪂 <b>Glide</b> (craft a glider, then hold while falling) · 🕊️ <b>Fly</b> · ➕➖ <b>Zoom</b><br>💥 <b>TNT:</b> craft it, place it, tap it to light the fuse — soft blocks go boom, buildings stay safe!<br>⛏️ <b>Mine:</b> tap ⛏️ Mine, then hold ⛏️ Break on a block. Deeper = rarer minerals! 🛗 Elevator or the wooden ramp brings you back up<br>⚒️ <b>Craft:</b> 🎒 Bag → open your gift, make a 🛠️ Crafting Table, place it and tap it for tools<br>🏕️ <b>Survival</b> (button at the top, optional): eat to keep ⚡ energy up, build a shelter with a bed, door and torches before night, then 😴 Sleep. No monsters!<br>🌀 <b>Portal:</b> craft 14 frames + a crystal, build it, walk in!<br>🚀 <b>Go to</b> any <span class="htn">Lincoln</span> place: landmarks, parks, the Airport…<br>🚁 <b>Helicopter:</b> walk up and tap <b>Get in</b>. Hold ⬆️ Up, stick to fly<br>✈️ <b>Plane</b> at the Airport: hold ⏩ Faster to take off, stick to steer<br>🗺️ <b>Top view</b> looks down on the city · ⭐ fly through gold rings!<br>🔁 <b>Tricks</b> in the plane: Loop, Roll, Flip, Spin and colored 💨 Smoke!<br>🌍 <b>World Trip</b> (in the plane): fly to Paris, India, the USA<span id="htFam"> and family</span>! 🛂 Collect passport stamps<br>🏠 <b>Fly Home</b> brings you back to <span class="htn">Lincoln</span> anytime<br>🔒 Locked blocks unlock when you do real quests!<br><br><button class="go" id="helpOk" style="font-size:12px">Let's build!</button></div></div>
 <div id="toast" class="hidden"></div>
 <div id="tricks"><button id="tLoop">🔁<small>Loop</small></button><button id="tRoll">🌀<small>Roll</small></button><button id="tFlip">🤸<small>Flip</small></button><button id="tSpin">💫<small>Spin</small></button><button id="tSmoke">💨<small>Smoke</small></button><button id="tTrip" class="go">🌍<small>World Trip</small></button></div>
 <button id="flyHome">🏠 Fly Home</button>
@@ -165,7 +166,7 @@ const BLOCKS=[
  // mining / crafting / portal blocks
  {id:38,n:"Coal Ore",c:"#4f4f4f",tex:1},{id:39,n:"Copper Ore",c:"#b0704a",tex:1},{id:40,n:"Iron Ore",c:"#a88a72",tex:1},{id:41,n:"Gold Ore",c:"#c9a83a",tex:1},{id:42,n:"Diamond Ore",c:"#4fc3d6",tex:1},{id:43,n:"Emerald Ore",c:"#2fa866",tex:1},{id:44,n:"Amethyst",c:"#9b59d0",tex:1},{id:45,n:"Deep Stone",c:"#5f6670",tex:1},{id:46,n:"Bedrock",c:"#3a3a3a",tex:1},{id:47,n:"Clay",c:"#a9b3c1",tex:1},
  {id:48,n:"Crafting Table",c:"#b07a43",tex:1},{id:49,n:"Torch",c:"#ffb300",glow:1},{id:50,n:"Door",c:"#8d5a2b",tex:1},{id:51,n:"Bed",c:"#e53935",tex:1},{id:52,n:"Lantern",c:"#ffe082",glow:1},{id:53,n:"Ladder",c:"#8d6e63",tex:1,cut:1},{id:54,n:"Rails",c:"#9e9e9e",tex:1},{id:55,n:"Portal Frame",c:"#2e1f4f",tex:1},{id:56,n:"Portal",c:"#b04dff",glow:1,a:.6},
- {id:57,n:"Quartz",c:"#efebe4",tex:1},{id:58,n:"Glow Crystal",c:"#7dfcff",glow:1},{id:59,n:"Cloud",c:"#ffffff"},{id:60,n:"Sky Stone",c:"#b8c7e0",tex:1},{id:61,n:"Chocolate",c:"#6d3b1f",tex:1},{id:62,n:"Candy Cane",c:"#e53935",tex:1},{id:63,n:"Gumdrop",c:"#ff5fa2",tex:1},{id:64,n:"Frosting",c:"#fff0f6",tex:1},{id:65,n:"Cotton Candy",c:"#ffb3de",tex:1},{id:66,n:"Elevator",c:"#b0bec5",tex:1},{id:67,n:"Berry Bush",c:"#2e7d32",tex:1},{id:68,n:"Campfire",c:"#ff8f00",tex:1},
+ {id:57,n:"Quartz",c:"#efebe4",tex:1},{id:58,n:"Glow Crystal",c:"#7dfcff",glow:1},{id:59,n:"Cloud",c:"#ffffff"},{id:60,n:"Sky Stone",c:"#b8c7e0",tex:1},{id:61,n:"Chocolate",c:"#6d3b1f",tex:1},{id:62,n:"Candy Cane",c:"#e53935",tex:1},{id:63,n:"Gumdrop",c:"#ff5fa2",tex:1},{id:64,n:"Frosting",c:"#fff0f6",tex:1},{id:65,n:"Cotton Candy",c:"#ffb3de",tex:1},{id:66,n:"Elevator",c:"#b0bec5",tex:1},{id:67,n:"Berry Bush",c:"#2e7d32",tex:1},{id:68,n:"Campfire",c:"#ff8f00",tex:1},{id:69,n:"TNT",c:"#c62828",tex:1},
 ];
 if(HTL&&window.RCA_LINCOLN)window.RCA_LINCOLN.patchBlocks(BLOCKS);if(!HTL)for(const b of BLOCKS)if(b.hint)b.hint=b.hint.replace("Nebraska State Capitol","State Capitol");
 const BASIC=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18];
@@ -515,7 +516,7 @@ function avatar(){const g=new THREE.Group(),add=(w,h,d,c,x,y,z)=>bx(g,w,h,d,c,x,
  add(.5,.5,.5,"#ffcc99",0,1.72,0);add(.52,.15,.52,"#5d4037",0,2,0);for(const s of[-1,1])add(.08,.08,.02,"#212121",s*.12,1.75,.26);add(.16,.04,.02,"#c62828",0,1.6,.26);
  legs.forEach(l=>{l.geometry.translate(0,-.3,0);l.position.y=.7});arms.forEach(a=>{a.geometry.translate(0,-.3,0);a.position.y=1.4});scene.add(g);return{g,legs,arms}}
 const av=buildAvatar(scene);const reAv=s=>buildAvatarInto(av,s);
-const P={x:0,y:1,z:8,yaw:Math.PI,cy:0,cp:.7,vy:0,ground:true,fly:false};
+const P={x:0,y:1,z:8,yaw:Math.PI,cy:0,cp:.7,vy:0,ground:true,fly:false,glide:false};
 
 // ---- vehicles ----
 function mkHeli(col){const g=new THREE.Group();bx(g,2,1.5,3.2,col,0,1.25,0);bx(g,1.8,1.1,.7,"#b3e5fc",0,1.45,1.6);bx(g,.5,.5,3.6,col,0,1.6,-3.2);bx(g,.15,1.1,.8,col,0,2.1,-4.8);
@@ -547,7 +548,7 @@ const ringObjs=RINGS.map(([x,y,z],i)=>{const m=new THREE.Mesh(new THREE.TorusGeo
 const NSB=new Set([18,6,49,50,53,54,56]);function solid(x,y,z){const id=get(Math.floor(x),Math.floor(y),Math.floor(z));return id&&!NSB.has(id)}
 function collide(nx,ny,nz){const r=.3,h=1.7;for(let y=0;y<=h;y+=.4)for(const[dx,dz]of[[-r,0],[r,0],[0,-r],[0,r]])if(solid(nx+dx,ny+y,nz+dz))return true;return false}
 
-const inp={jx:0,jy:0,keys:{},jump:0};
+const inp={jx:0,jy:0,keys:{},jump:0,glide:0};
 let sel=1,mode="place";
 const ray=new THREE.Raycaster();
 let target=null;
@@ -584,6 +585,7 @@ function doAction(){
   if(!target)return toast("👀 Look at a block first!");
   const tid=get(target.x,target.y,target.z);
   if(tid===56)return portalMenu();
+  if(tid===69&&mode==="place"){if(window.TNTG)return TNTG.light(target.x,target.y,target.z);toast("💥 TNT! (loading…)");return}
   if(tid===48&&mode==="place")return openAdv("craft");if(tid===68&&mode==="place"&&window.SURV)return SURV.cook();
   if(mode==="break"){
     if(realm){mineHit(target,.3);return}
@@ -599,7 +601,8 @@ function doAction(){
     if(!NSB.has(sel)&&Math.abs(x+.5-P.x)<.7&&Math.abs(z+.5-P.z)<.7&&y<=P.y+1.7&&y+1>=P.y)return toast("🚧 Too close!");
     if(get(x,y,z))return;
     set(x,y,z,sel);beep(620,.05);saveSoon();if(!realm&&sel===51){ADV.bed={x,y,z};saveADV()}
-    if(selItem){ADV.inv[selItem]--;saveADV();if(sel===48&&!ADV.tableTip){ADV.tableTip=1;saveADV();toast("🛠️ Crafting Table placed! Tap it (in 🧱 Place mode) to craft.")}if(!ADV.inv[selItem]){selItem=null;if(realm)sel=0}renderHotbar()}
+    if(sel===69)toast("💥 TNT placed! Tap it (🧱 Place mode) to light the fuse.")
+    if(selItem){ADV.inv[selItem]--;saveADV();if(sel===48&&!ADV.tableTip){ADV.tableTip=1;saveADV();toast("🛠️ Crafting Table placed! Tap it (in 🧱 Place mode) to craft.")}if(sel===69&&!ADV.tntTip){ADV.tntTip=1;saveADV()}if(!ADV.inv[selItem]){selItem=null;if(realm)sel=0}renderHotbar()}
   }
 }
 
@@ -664,10 +667,11 @@ cv.addEventListener("pointerdown",e=>{if(pts.size>1)return;look={id:e.pointerId,
 cv.addEventListener("pointermove",e=>{if(!look||e.pointerId!==look.id)return;if(Math.hypot(e.clientX-look.sx,e.clientY-look.sy)>10)look.moved=true;if(!look.moved)return;P.cy-=(e.clientX-look.x)*0.0035;P.cp=Math.max(-.2,Math.min(1.2,P.cp+(e.clientY-look.y)*0.003));lookT=performance.now();look.x=e.clientX;look.y=e.clientY});
 cv.addEventListener("pointerup",e=>{if(!look||e.pointerId!==look.id)return;if(!look.moved&&performance.now()-look.t<350)tapAt(e.clientX,e.clientY);look=null});
 
-addEventListener("keydown",e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;inp.keys[k]=true;if(k===" "){inp.jump=1;e.preventDefault()}if(!ride&&k>="1"&&k<="9"){sel=BASIC[+k-1]||sel;renderHotbar()}if(k==="f"&&!ride)toggleFly();if(k==="e"&&!ride)doAction();if(k==="g"){if(ride)getOut();else{const v=nearVeh();if(v)getIn(v)}}if(k==="t"&&ride)toggleTop();if(e.key.startsWith("Arrow"))e.preventDefault()});
-addEventListener("keyup",e=>{inp.keys[e.key.length===1?e.key.toLowerCase():e.key]=false});
+addEventListener("keydown",e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;inp.keys[k]=true;if(k==="c"){inp.glide=1;document.getElementById("btnGlide").classList.add("on")}if(k===" "){inp.jump=1;e.preventDefault()}if(!ride&&k>="1"&&k<="9"){sel=BASIC[+k-1]||sel;renderHotbar()}if(k==="f"&&!ride)toggleFly();if(k==="e"&&!ride)doAction();if(k==="g"){if(ride)getOut();else{const v=nearVeh();if(v)getIn(v)}}if(k==="t"&&ride)toggleTop();if(e.key.startsWith("Arrow"))e.preventDefault()});
+addEventListener("keyup",e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;inp.keys[k]=false;if(k==="c"){inp.glide=0;document.getElementById("btnGlide").classList.remove("on")}});
 
 tapBtn("btnJump",()=>inp.jump=1);tapBtn("zIn",()=>camDist=Math.max(3,camDist-1.5));tapBtn("zOut",()=>camDist=Math.min(14,camDist+1.5));
+{const bg=document.getElementById("btnGlide");const setG=v=>{inp.glide=v?1:0;bg.classList.toggle("on",!!v)};["pointerdown"].forEach(ev=>bg.addEventListener(ev,e=>{e.preventDefault();e.stopPropagation();setG(1)}));["pointerup","pointercancel","pointerleave"].forEach(ev=>bg.addEventListener(ev,()=>setG(0)));addEventListener("blur",()=>setG(0))}
 document.getElementById("helpOk").onclick=()=>{document.getElementById("help").classList.add("hidden");localStorage.setItem("realcraft_bw_help","1")};document.getElementById("btnHelp").onclick=()=>document.getElementById("help").classList.remove("hidden");
 if(!localStorage.getItem("realcraft_bw_help"))document.getElementById("help").classList.remove("hidden");
 tapBtn("btnFly",toggleFly);
@@ -795,17 +799,20 @@ function step(dt,t){
     if(fy>.3&&Math.abs(fx)<.5&&performance.now()-lookT>1200){let dd=(P.yaw-Math.PI)-P.cy;dd=Math.atan2(Math.sin(dd),Math.cos(dd));P.cy+=dd*Math.min(1,dt*1.2)}
     const want=Math.atan2(dx,dz);let d=want-P.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));P.yaw+=d*Math.min(1,dt*10)}
   const onLad=ladderStep(dt);
-  if(P.fly){if(inp.jump||k[" "])P.y=Math.min(H+10,P.y+sp*dt);if(k.shift)P.y=Math.max(0,P.y-sp*dt);P.vy=0;inp.jump=0}
+  if(P.fly){P.glide=false;if(inp.jump||k[" "])P.y=Math.min(H+10,P.y+sp*dt);if(k.shift)P.y=Math.max(0,P.y-sp*dt);P.vy=0;inp.jump=0}
   else{
+    const wantGlide=!!(inp.glide&&!onLad&&!P.ground&&(ADV.inv.glider>0)&&P.vy<=.5&&(P.y-groundTop(P.x,P.z)>1.2));
+    if(wantGlide){P.glide=true;if(window.TNTG)TNTG.onGlide(dt);P.vy=Math.max(P.vy-3*dt,-2.2);const gsp=7.2;if(mag>.05){/* already moved at walk speed; add glide boost */}else{const fx2=-Math.sin(P.cy),fz2=-Math.cos(P.cy);const ax=fx2*gsp*.35*dt,az=fz2*gsp*.35*dt;if(!collide(P.x+ax,P.y,P.z))P.x+=ax;if(!collide(P.x,P.y,P.z+az))P.z+=az}if(mag>.05){const fwd=[-Math.sin(P.cy),-Math.cos(P.cy)],rt=[Math.cos(P.cy),-Math.sin(P.cy)];const dx=(fwd[0]*fy+rt[0]*fx),dz=(fwd[1]*fy+rt[1]*fx),n=Math.hypot(dx,dz)||1;const ax=dx/n*2.8*mag*dt,az=dz/n*2.8*mag*dt;if(!collide(P.x+ax,P.y,P.z))P.x+=ax;if(!collide(P.x,P.y,P.z+az))P.z+=az}}
+    else{P.glide=false}
     if(inp.jump&&P.ground){P.vy=7.2;P.ground=false;beep(480,.04)}inp.jump=0;
-    if(!onLad)P.vy-=22*dt;let ny=P.y+P.vy*dt;
-    if(P.vy<=0&&(solid(P.x,ny,P.z)||solid(P.x-.25,ny,P.z)||solid(P.x+.25,ny,P.z)||solid(P.x,ny,P.z-.25)||solid(P.x,ny,P.z+.25))){P.y=Math.floor(ny)+1;P.vy=0;P.ground=true}
+    if(!onLad&&!P.glide)P.vy-=22*dt;else if(P.glide){/* gentle gravity already applied */}let ny=P.y+P.vy*dt;
+    if(P.vy<=0&&(solid(P.x,ny,P.z)||solid(P.x-.25,ny,P.z)||solid(P.x+.25,ny,P.z)||solid(P.x,ny,P.z-.25)||solid(P.x,ny,P.z+.25))){P.y=Math.floor(ny)+1;P.vy=0;P.ground=true;P.glide=false}
     else if(P.vy>0&&solid(P.x,ny+1.7,P.z)){P.vy=0}else{P.y=ny;P.ground=false}
-    if(P.y<0){P.y=1;P.vy=0;P.ground=true}
+    if(P.y<0){P.y=1;P.vy=0;P.ground=true;P.glide=false}
   }
   P.x=Math.max(-OX+.5,Math.min(OX-.5,P.x));P.z=Math.max(-OZ+.5,Math.min(OZ-.5,P.z));
   av.g.position.set(P.x,P.y,P.z);av.g.rotation.y=P.yaw;
-  const sw=mag>.05&&!P.fly?Math.sin(t*10)*.55*mag:0;av.legs[0].rotation.x=sw;av.legs[1].rotation.x=-sw;av.arms[0].rotation.x=-sw;av.arms[1].rotation.x=sw;
+  const sw=mag>.05&&!P.fly&&!P.glide?Math.sin(t*10)*.55*mag:0;av.legs[0].rotation.x=sw;av.legs[1].rotation.x=-sw;if(P.glide){av.arms[0].rotation.x=-1.1;av.arms[1].rotation.x=-1.1}else{av.arms[0].rotation.x=-sw;av.arms[1].rotation.x=sw}
   let dist=camDist;const tv=new THREE.Vector3(P.x+Math.sin(P.cy)*dist*Math.cos(P.cp),P.y+1.6+Math.sin(P.cp)*dist,P.z+Math.cos(P.cy)*dist*Math.cos(P.cp));
   if(solid(tv.x,tv.y,tv.z))for(let s=.8;s<dist;s+=.25){const cx=P.x+Math.sin(P.cy)*s*Math.cos(P.cp),cy=P.y+1.6+Math.sin(P.cp)*s,cz=P.z+Math.cos(P.cy)*s*Math.cos(P.cp);if(solid(cx,cy,cz)){tv.set(P.x+Math.sin(P.cy)*(s-.4)*Math.cos(P.cp),P.y+1.6+Math.sin(P.cp)*(s-.4),P.z+Math.cos(P.cy)*(s-.4)*Math.cos(P.cp));break}}
   if(camInit)cam.position.lerp(tv,Math.min(1,dt*8));else{cam.position.copy(tv);camInit=true}cam.lookAt(P.x,P.y+1.35,P.z);
@@ -1361,12 +1368,13 @@ const ITM={
  roastcorn:{n:"Roasted Corn",e:"🌽"},cornsoup:{n:"Corn Soup",e:"🍲"},eggs:{n:"Scrambled Eggs",e:"🍳"},bread:{n:"Bread",e:"🍞"},beansoup:{n:"Bean Soup",e:"🥣"},bakedpot:{n:"Baked Potato",e:"🥔"},jam:{n:"Berry Toast",e:"🫙"},
  berries:{n:"Berries",e:"🫐"},campfire:{n:"Campfire",e:"🏕️",b:68},table:{n:"Crafting Table",e:"🛠️",b:48},torch:{n:"Torch",e:"🔥",b:49},door:{n:"Door",e:"🚪",b:50},bed:{n:"Bed",e:"🛏️",b:51},
  lantern:{n:"Lantern",e:"🏮",b:52},ladder:{n:"Ladder",e:"🪜",b:53},rail:{n:"Rails",e:"🛤️",b:54},pframe:{n:"Portal Frame",e:"🟪",b:55},pcrystal:{n:"Portal Crystal",e:"🔷"},
+ tnt:{n:"TNT",e:"💥",b:69},glider:{n:"Paraglider",e:"🪂"},
  wpick:{n:"Wooden Pickaxe",e:"⛏️",tool:"pick",m:2},spick:{n:"Stone Pickaxe",e:"⛏️",tool:"pick",m:3.5},ipick:{n:"Iron Pickaxe",e:"⛏️",tool:"pick",m:5.5},
  wshovel:{n:"Wooden Shovel",e:"🥄",tool:"shovel",m:2},sshovel:{n:"Stone Shovel",e:"🥄",tool:"shovel",m:3},ishovel:{n:"Iron Shovel",e:"🥄",tool:"shovel",m:4.5},
 };
 const BOOK=Object.keys(ITM).filter(k=>ITM[k].bk);
-const DROP={1:"dirt",2:"dirt",3:"stone",36:"stone",45:"stone",4:"wood",5:"planks",16:"leaves",17:"sand",6:"glass",7:"brick",38:"coal",39:"copper",40:"iron",41:"gold",42:"diamond",43:"emerald",44:"amethyst",47:"clay",48:"table",49:"torch",50:"door",51:"bed",52:"lantern",53:"ladder",54:"rail",55:"pframe",57:"quartz",58:"glow",59:"cloud",60:"skystone",61:"choc",62:"cane",63:"gum",64:"frost",65:"cotton",67:"berries",68:"campfire"};
-const HARD={1:.6,2:.6,17:.5,47:.7,16:.3,4:1.2,5:1,3:2.2,36:2.2,45:2.8,38:2.6,39:2.8,40:3.2,41:3.6,42:5,43:4.5,44:3,57:2.6,58:2,59:.4,60:1.6,61:.8,62:.8,63:.6,64:.5,65:.4,6:.6,7:2,67:.4,68:.6};
+const DROP={1:"dirt",2:"dirt",3:"stone",36:"stone",45:"stone",4:"wood",5:"planks",16:"leaves",17:"sand",6:"glass",7:"brick",38:"coal",39:"copper",40:"iron",41:"gold",42:"diamond",43:"emerald",44:"amethyst",47:"clay",48:"table",49:"torch",50:"door",51:"bed",52:"lantern",53:"ladder",54:"rail",55:"pframe",57:"quartz",58:"glow",59:"cloud",60:"skystone",61:"choc",62:"cane",63:"gum",64:"frost",65:"cotton",67:"berries",68:"campfire",69:"tnt"};
+const HARD={1:.6,2:.6,17:.5,47:.7,16:.3,4:1.2,5:1,3:2.2,36:2.2,45:2.8,38:2.6,39:2.8,40:3.2,41:3.6,42:5,43:4.5,44:3,57:2.6,58:2,59:.4,60:1.6,61:.8,62:.8,63:.6,64:.5,65:.4,6:.6,7:2,67:.4,68:.6,69:.35};
 const SHOV=new Set([1,2,17,47,59,64,65]),PICKB=new Set([3,36,45,38,39,40,41,42,43,44,57,58,60,7,55]),UNBRK=new Set([46,56,66]);
 function bestTool(kind){let b=null;for(const k in ITM)if(ITM[k].tool===kind&&ADV.inv[k]&&(!b||ITM[k].m>ITM[b].m))b=k;return b}
 function mineTime(id){const kind=SHOV.has(id)?"shovel":PICKB.has(id)?"pick":null,t=kind&&bestTool(kind);return Math.max(.15,(HARD[id]??1.2)/(t?ITM[t].m:1))}
@@ -1391,8 +1399,10 @@ const RC=[
  {k:"rail",n:6,need:{iron:2,stick:1}},
  {k:"pframe",n:4,need:{stone:4,copper:1},t:"You need 14 frame blocks for a portal."},
  {k:"pcrystal",need:{amethyst:2,gold:1},t:"Powers a portal to new worlds!"},
+ {k:"tnt",n:2,need:{sand:4,coal:1,stick:1},t:"Place it, then tap it to light the fuse. Soft blocks boom — stone buildings stay safe!"},
+ {k:"glider",need:{planks:6,stick:2,leaves:4},t:"Hold 🪂 while falling to glide. Great from the Capitol roof or Sky Islands!"},
 ];
-const AQ=[["mine5","⛏️ Mine 5 blocks",()=>ADV.mined>=5],["coal","⚫ Find coal",()=>ADV.found.coal],["table","🛠️ Make a Crafting Table",()=>ADV.made.table],["wpick","⛏️ Make a wooden pickaxe",()=>ADV.made.wpick],["spick","⛏️ Make a stone pickaxe",()=>ADV.made.spick],["iron","🔩 Find iron",()=>ADV.found.iron],["ipick","⚒️ Make an iron pickaxe",()=>ADV.made.ipick],["diamond","💎 Find a diamond",()=>ADV.found.diamond],["book8","📖 Find 8 different minerals",()=>bookN()>=8],["portal","🌀 Build a portal",()=>ADV.made.portal],["crystal","💎 Visit the Crystal Cave",()=>ADV.vis.crystal],["sky","☁️ Visit the Sky Islands",()=>ADV.vis.sky],["candy","🍭 Visit Candy Land",()=>ADV.vis.candy],["stars","⭐ Collect all 8 stars in a bonus world",()=>["crystal","sky","candy"].some(k=>(ADV.stars[k]||[]).length>=8)]];
+const AQ=[["mine5","⛏️ Mine 5 blocks",()=>ADV.mined>=5],["coal","⚫ Find coal",()=>ADV.found.coal],["table","🛠️ Make a Crafting Table",()=>ADV.made.table],["wpick","⛏️ Make a wooden pickaxe",()=>ADV.made.wpick],["spick","⛏️ Make a stone pickaxe",()=>ADV.made.spick],["iron","🔩 Find iron",()=>ADV.found.iron],["ipick","⚒️ Make an iron pickaxe",()=>ADV.made.ipick],["diamond","💎 Find a diamond",()=>ADV.found.diamond],["book8","📖 Find 8 different minerals",()=>bookN()>=8],["portal","🌀 Build a portal",()=>ADV.made.portal],["crystal","💎 Visit the Crystal Cave",()=>ADV.vis.crystal],["sky","☁️ Visit the Sky Islands",()=>ADV.vis.sky],["candy","🍭 Visit Candy Land",()=>ADV.vis.candy],["stars","⭐ Collect all 8 stars in a bonus world",()=>["crystal","sky","candy"].some(k=>(ADV.stars[k]||[]).length>=8)],["tnt","💥 Set off TNT",()=>ADV.made.boom],["glide","🪂 Glide for a few seconds",()=>ADV.made.glide]];
 const bookN=()=>BOOK.filter(k=>ADV.found[k]).length;
 function checkQ(){for(const[id,t,f]of AQ)if(!ADV.q[id]&&f()){ADV.q[id]=Date.now();saveADV();addStars(1);setTimeout(()=>{beep(988,.12);setTimeout(()=>beep(1318,.15),120);toast("📜 Quest done: "+t.slice(2)+"  ⭐+1")},700)}}
 let realm=null,MJ={key:null,p:0,hold:null,snd:0},selItem=null,itemToastT=0,lastGain="";
@@ -1408,7 +1418,8 @@ const TEXF={38:spk("#8f8f8f",["#1e1e1e","#2b2b2b"]),39:spk("#8f8f8f",["#e07b45",
  53:g=>{g.clearRect(0,0,16,16);g.fillStyle="#8d6e63";g.fillRect(2,0,2,16);g.fillRect(12,0,2,16);for(let y=1;y<16;y+=4)g.fillRect(2,y,12,2)},
  54:g=>{g.fillStyle="#9e9e9e";g.fillRect(0,0,16,16);g.fillStyle="#795548";for(let y=1;y<16;y+=4)g.fillRect(0,y,16,2);g.fillStyle="#cfd8dc";g.fillRect(3,0,2,16);g.fillRect(11,0,2,16)},
  55:spk("#2e1f4f",["#8e44c9","#b27cf0"],12),61:g=>{g.fillStyle="#6d3b1f";g.fillRect(0,0,16,16);g.fillStyle="#4e2914";g.fillRect(0,7,16,1);g.fillRect(7,0,1,16);g.fillStyle="#8a5230";g.fillRect(1,1,3,3);g.fillRect(9,9,3,3)},
- 62:g=>{for(let i=0;i<16;i++){g.fillStyle=(Math.floor(i/3)%2)?"#fafafa":"#e53935";g.fillRect(0,i,16,1)}},64:spk("#fff0f6",["#ff8fc7","#8fd3ff","#ffe066"],10,1),67:spk("#2e7d32",["#3949ab","#c62828","#1b5e20"],14,2),68:g=>{g.fillStyle="#5d4037";g.fillRect(0,0,16,16);g.fillStyle="#ff6f00";g.fillRect(3,4,10,10);g.fillStyle="#ffd54f";g.fillRect(6,6,4,7);g.fillStyle="#3e2723";g.fillRect(0,13,16,3)},66:g=>{g.fillStyle="#b0bec5";g.fillRect(0,0,16,16);g.fillStyle="#ffca28";g.fillRect(0,6,16,4);g.fillStyle="#455a64";g.fillRect(7,0,2,16)}};
+ 62:g=>{for(let i=0;i<16;i++){g.fillStyle=(Math.floor(i/3)%2)?"#fafafa":"#e53935";g.fillRect(0,i,16,1)}},64:spk("#fff0f6",["#ff8fc7","#8fd3ff","#ffe066"],10,1),67:spk("#2e7d32",["#3949ab","#c62828","#1b5e20"],14,2),68:g=>{g.fillStyle="#5d4037";g.fillRect(0,0,16,16);g.fillStyle="#ff6f00";g.fillRect(3,4,10,10);g.fillStyle="#ffd54f";g.fillRect(6,6,4,7);g.fillStyle="#3e2723";g.fillRect(0,13,16,3)},66:g=>{g.fillStyle="#b0bec5";g.fillRect(0,0,16,16);g.fillStyle="#ffca28";g.fillRect(0,6,16,4);g.fillStyle="#455a64";g.fillRect(7,0,2,16)},
+ 69:g=>{g.fillStyle="#c62828";g.fillRect(0,0,16,16);g.fillStyle="#fafafa";for(let y=2;y<16;y+=4)g.fillRect(0,y,16,2);g.fillStyle="#212121";g.font="bold 7px sans-serif";g.fillText("TNT",1,11)}};
 // --- crack overlay ---
 const CRK=[1,2,3,4,5].map(s=>{const c=document.createElement("canvas");c.width=c.height=32;const g=c.getContext("2d"),r=rng(s*99);g.strokeStyle="rgba(0,0,0,.85)";g.lineWidth=2;for(let i=0;i<s*2;i++){let x=16,y=16;g.beginPath();g.moveTo(x,y);for(let j=0;j<3+s;j++){x+=(r()-.5)*14;y+=(r()-.5)*14;g.lineTo(x,y)}g.stroke()}const t=new THREE.CanvasTexture(c);t.magFilter=THREE.NearestFilter;return t});
 const crackM=new THREE.Mesh(new THREE.BoxGeometry(1.02,1.02,1.02),new THREE.MeshBasicMaterial({map:CRK[0],transparent:true,depthWrite:false}));crackM.visible=false;scene.add(crackM);
@@ -1496,6 +1507,7 @@ function confettiB(){for(let i=0;i<5;i++)setTimeout(()=>beep(600+i*140,.08),i*90
 function ladderAt(){const x=Math.floor(P.x),z=Math.floor(P.z),y=Math.floor(P.y+.2);if(get(x,y,z)===53||get(x,y+1,z)===53)return true;const ax=Math.floor(P.x+Math.sin(P.yaw)*.6),az=Math.floor(P.z+Math.cos(P.yaw)*.6);return get(ax,y,az)===53||get(ax,y+1,az)===53}
 let mjT=0;
 function advTick(dt){
+ if(window.TNTG)try{TNTG.tick(dt)}catch(e){console.warn(e)}
  const now=performance.now(),rdt=mjT?Math.min(.25,(now-mjT)/1000):dt;mjT=now;
  if(MJ.hold&&!ride){MJ.hold.dur+=rdt;mineHit(MJ.hold.t,rdt)}else if(MJ.btn&&target&&!ride){mineHit(target,rdt)}else if(crackM.visible&&!MJ.hold&&!MJ.btn&&performance.now()-MJ.snd>1600){hideCrack();MJ.key=null}
  if(realm){for(const s of rStars){if(!s.m.visible)continue;s.m.rotation.y+=dt*2;s.m.position.y+=Math.sin(performance.now()/300+s.i)*.004;if(Math.hypot(s.m.position.x-P.x,s.m.position.y-1-P.y,s.m.position.z-P.z)<1.9){s.m.visible=false;const a=ADV.stars[realm]=ADV.stars[realm]||[];if(!a.includes(s.i))a.push(s.i);saveADV();addStars(1);beep(988,.12);setTimeout(()=>beep(1318,.15),120);toast(a.length>=8?"🏆 You found all 8 stars in "+RNAME[realm]+"!":"⭐ Star "+a.length+" of 8!");checkQ();renderAdvBar()}}
@@ -1549,7 +1561,7 @@ if(window.Music)Music.play("build");
 document.getElementById("btnChar").onclick=()=>openDressUp({onChange:reAv});
 {const eb=document.getElementById("vEasy");const sh=()=>{eb.querySelector("small").textContent=EASY?"Easy ON":"Easy OFF";eb.classList.toggle("on",EASY)};sh();eb.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();EASY=!EASY;localStorage.setItem("realcraft_easyfly",EASY?"1":"0");sh();toast(EASY?"🪶 Easy flying ON: the plane flies itself level, helps you reach rings and pulls up near the ground.":"🛩️ Easy flying OFF: full manual control!")})}
 window.BW={PLAYS,FLY:{vstep,nearRing,ringOK,inp,hold,VEH,getIn,exitNow,ride:()=>ride,rings:()=>RINGS,got:()=>ringGot,destRings:()=>destRings,audit:()=>ringAudit,setEasy:b=>EASY=b,doTrick,trick:()=>trick,dest:k=>{away=k;document.body.classList.add("away");destVehicles(false);const info=genDest(k);rebuildNear(60);return info},places:()=>Object.keys(DB)},goFarm,FM:()=>FMX,nearFarm:()=>nearFarm,goSH,SH:()=>SHX,nearSH:()=>nearSH,goSport,openSport,destSport:()=>destSport,openFootball,openPlayground,openSandcastle,enterSchool,openGradePicker,nearSchool:()=>nearSchool,HT,HTN,HOMES,openCityCard,showHomeFact,openHomeLearn,av,openDressUp,loadAvatar,GO,LM,VEH,get,set,P,world,unlocks,unlocked,placeCar,loadSlot,saveNow,doAction,mode:()=>mode,sel:()=>sel,setSel:i=>{sel=i;renderHotbar()},setMode:m=>{mode=m},target:()=>target,BLOCKS,rebuildDirty,chunks,getIn,getOut,exitNow,goTo,hold,ride:()=>ride,toggleTop,groundTop,rings:()=>ringGot,cam,ren,travel,flyHome,doTrick,trick:()=>trick,away:()=>away,PLACES,openPassport,openLearn,loadPP,cycleSmoke,DB,people:()=>people};
-Object.assign(window.BW,{scene,sun,hemi,amb,THREE,KEYA,toast,openOv,closeOv,addStars,beep,advSay,renderAdvBar,renderHotbar,collide,inp,FMX:()=>FMX,ADV,ITM,RC,enterRealm,leaveRealm,realm:()=>realm,mineHit,gainItem,craft,buildPortal,portalMenu,mineLevel,openAdv,MJ:()=>MJ,checkQ,AQ,saveADV,pickBlock,setTarget:t=>{target=t},rStars:()=>rStars,RINFO:()=>RINFO});
+Object.assign(window.BW,{scene,sun,hemi,amb,THREE,KEYA,toast,openOv,closeOv,addStars,beep,advSay,renderAdvBar,renderHotbar,collide,inp,FMX:()=>FMX,ADV,ITM,RC,enterRealm,leaveRealm,realm:()=>realm,mineHit,gainItem,craft,buildPortal,portalMenu,mineLevel,openAdv,MJ:()=>MJ,checkQ,AQ,saveADV,pickBlock,setTarget:t=>{target=t},rStars:()=>rStars,RINFO:()=>RINFO,av,saveSoon,saveNow,H,OX,OZ,rebuildNear,dirtyChunk:typeof dirtyChunk==="function"?dirtyChunk:null,NSB,solid,ride:()=>ride,away:()=>away});
 
 </script>
 <script>

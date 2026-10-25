@@ -1,0 +1,43 @@
+{
+  "ready": {
+    "bw": true,
+    "tntg": true,
+    "block": true,
+    "tnt": true,
+    "glider": true,
+    "recipes": [
+      "tnt",
+      "glider"
+    ],
+    "btn": true
+  },
+  "blast": {
+    "x": 4,
+    "y": 7,
+    "z": 8,
+    "tid": 69
+  },
+  "after": {
+    "tntGone": true,
+    "stoneAlive": true,
+    "softAt": 0,
+    "boomQuest": true
+  },
+  "glide": {
+    "y": 19,
+    "gt": 1
+  },
+  "mid": {
+    "y": 15.706273260000014,
+    "vy": -2.2,
+    "glide": true
+  },
+  "end": {
+    "y": 10.65,
+    "ground": false,
+    "glideQuest": true,
+    "gliding": true,
+    "vy": -2.2
+  },
+  "errors": []
+}
