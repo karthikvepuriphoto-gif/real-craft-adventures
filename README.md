@@ -8,3 +8,5 @@ https://karthikvepuriphoto-gif.github.io/real-craft-adventures/
 - **Mansion:** explore holiday rooms and hunt for hidden gems
 
 Progress is saved only on your own device. Have fun!
+
+- **My First Farm:** plant and water crops (including potatoes), care for hens/cows/sheep, cook in the Farm Kitchen, fill daily farm jobs, and sell at the Farmers Market. Progress is saved only on your device.
