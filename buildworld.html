@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><script src="mobile.js"></script><script src="survival.js" defer></script><script src="tntglide.js" defer></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><script src="mobile.js"></script><script src="survival.js" defer></script><script src="tntglide.js" defer></script><script src="crashshop.js" defer></script>
 <link rel="icon" href="data:,">
 <title>Build World · Real Craft Adventures</title>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
@@ -747,14 +747,15 @@ function drawMap(){if(!mapImg)return;const S=mm.width/W;mg.imageSmoothingEnabled
 let last=performance.now(),camInit=false,camDist=11,fc=0,lmShown="",bonkT=0,edgeT=0;
 const lmEl=document.getElementById("lm"),hud=document.getElementById("hud");
 const rArr=document.getElementById("ringArrow");function ringArrow(v){if(!rArr)return;const n=v?nearRing(v):null;if(!n){rArr.style.display="none";return}rArr.style.display="flex";let d=Math.atan2(n.x-v.x,n.z-v.z)-v.h;d=Math.atan2(Math.sin(d),Math.cos(d));const dy=n.y-1.2-v.y;rArr.firstChild.style.transform="rotate("+(-d)+"rad)";rArr.lastChild.textContent=Math.round(n.d)+" m"+(dy>4?" ⬆️":dy<-4?" ⬇️":"")}
-function vstep(dt,t){const v=ride;let fx=inp.jx,fy=inp.jy;const k=inp.keys;if(k.w||k.ArrowUp)fy=1;if(k.s||k.ArrowDown)fy=-1;if(k.a||k.ArrowLeft)fx=-1;if(k.d||k.ArrowRight)fx=1;inp.jump=0;
+function vstep(dt,t){const v=ride;const SHP=window.BW.SHOP;if(SHP&&SHP.preStep(v,dt,t))return;if(v){v._px=v.x;v._py=v.y;v._pz=v.z}let fx=inp.jx,fy=inp.jy;const k=inp.keys;if(k.w||k.ArrowUp)fy=1;if(k.s||k.ArrowDown)fy=-1;if(k.a||k.ArrowLeft)fx=-1;if(k.d||k.ArrowRight)fx=1;inp.jump=0;
   const gt=groundTop(v.x,v.z);let air=v.y>gt+.25;
   if(v.t==="heli"){
     let vy=((hold.up||k[" "])?6:0)-((hold.down||k.shift)?6:0);if(landing){vy=-9;fx*=.3;fy*=.3}
     if(air||vy>0){v.h-=fx*1.7*dt;const sp=fy*13;const nx=v.x+Math.sin(v.h)*sp*dt,nz=v.z+Math.cos(v.h)*sp*dt;
       let hit=false;if(Math.abs(sp)>.1)for(const[a,b]of[[0,0],[1.2,0],[-1.2,0],[0,2],[0,-2]])for(const yy of[.3,1.3,2.3])if(solid(nx+a,v.y+yy,nz+b)&&!solid(v.x+a,v.y+yy,v.z+b))hit=true;
-      if(!hit){v.x=nx;v.z=nz}else if(!landing){vy=Math.max(vy,3);if(t-bonkT>2){bonkT=t;toast("🙃 Boing! Press ⬆️ Up to fly over it.")}}}
-    v.y+=vy*dt;const g2=groundTop(v.x,v.z);if(v.y<g2)v.y=g2;v.y=Math.min(v.y,H+22);air=v.y>g2+.25;
+      if(!hit){v.x=nx;v.z=nz}else if(!landing){if(SHP){SHP.crash(v,v._px,v._pz,v._py);return}vy=Math.max(vy,3);if(t-bonkT>2){bonkT=t;toast("🙃 Boing! Press ⬆️ Up to fly over it.")}}}
+    v.y+=vy*dt;if(SHP&&SHP.sideHit(v,v.x,v.y,v.z,v._py)){SHP.crash(v,v._px,v._pz,v._py);return}
+    let g2=groundTop(v.x,v.z);if(v.y<g2){if(SHP){if(SHP.afterLand(v,v._py))return}else v.y=g2}v.y=Math.min(v.y,H+22);air=v.y>g2+.25;
     v.tx=(v.tx||0)+((air?fy*.22:0)-(v.tx||0))*Math.min(1,dt*4);v.tz=(v.tz||0)+((air?fx*.2:0)-(v.tz||0))*Math.min(1,dt*4);
     v.spin=Math.min(1,v.spin+dt*.8);v.rotor.rotation.y+=dt*28*v.spin;v.tail.rotation.x+=dt*40*v.spin;
     v.g.rotation.set(v.tx,v.h,v.tz,"YXZ");
@@ -769,11 +770,12 @@ function vstep(dt,t){const v=ride;let fx=inp.jx,fy=inp.jy;const k=inp.keys;if(k.
     v.h-=fx*(air?1.1:.7)*dt*Math.min(1,v.s/3);
     let climb=0;if(v.s>=11&&!landing){const ag=v.y-gt;
       if(ez){if(Math.abs(fy)>.1){climb=fy*5;v.alt=v.y}else{if(v.alt==null||!air)v.alt=Math.max(v.y,gt+12);let want=asst?asst.y-1.2:v.alt;if(asst)v.alt=v.y;want=Math.max(want,gt+3);climb=Math.max(-4,Math.min(5,(want-v.y)*1.2))}
-        let ah=gt;for(const q of[4,8,13,18])ah=Math.max(ah,groundTop(v.x+Math.sin(v.h)*q*v.s/15,v.z+Math.cos(v.h)*q*v.s/15));if(v.y<ah+3){climb=Math.max(climb,Math.min(10,(ah+3-v.y)*3+3));if(v.alt<ah+3)v.alt=ah+3}if(ag<4)climb=Math.max(climb,4)}
+        let ah=gt;for(const q of[4,8,13,18])ah=Math.max(ah,groundTop(v.x+Math.sin(v.h)*q*v.s/15,v.z+Math.cos(v.h)*q*v.s/15));if(!SHP&&v.y<ah+3){climb=Math.max(climb,Math.min(10,(ah+3-v.y)*3+3));if(v.alt<ah+3)v.alt=ah+3}if(ag<4&&(!SHP||ah<=2))climb=Math.max(climb,4)}
       else{climb=Math.abs(fy)>.1?fy*7:Math.max(-2,Math.min(4,(14-ag)*.6));if(ag<4)climb=Math.max(climb,3.5)}}else if(air)climb=landing?-4:-3;
     if(!air&&climb<0)climb=0;
     v.y+=climb*dt;v.x+=Math.sin(v.h)*v.s*dt;v.z+=Math.cos(v.h)*v.s*dt;
-    const g2=groundTop(v.x,v.z);if(v.y<g2){v.y=g2;if(air&&!ez&&t-bonkT>2&&g2>2){bonkT=t;toast("🦘 Hop! Pull the stick back to climb.")}}v.y=Math.min(v.y,H+22);air=v.y>g2+.25;
+    if(SHP&&SHP.sideHit(v,v.x,v.y,v.z,v._py)){SHP.crash(v,v._px,v._pz,v._py);return}
+    let g2=groundTop(v.x,v.z);if(v.y<g2){if(SHP){if(SHP.afterLand(v,v._py))return}else{v.y=g2;if(air&&!ez&&t-bonkT>2&&g2>2){bonkT=t;toast("🦘 Hop! Pull the stick back to climb.")}}}v.y=Math.min(v.y,H+22);air=v.y>g2+.25;
     v.tx=(v.tx||0)+(-climb*.05-(v.tx||0))*Math.min(1,dt*3);v.tz=(v.tz||0)+((air?fx*.45:0)-(v.tz||0))*Math.min(1,dt*3);
     v.rotor.rotation.z+=dt*(6+v.s*3);
     if(landing&&!air&&v.s<1){v.s=0;exitNow()}
@@ -842,7 +844,7 @@ function step(dt,t){
   try{advTick(dt)}catch(e){console.warn(e)}
   if(away&&!realm)peopleStep(t);if(!(ride&&ride.t==="plane"))updSmoke(dt);
 }
-let vw=0,vh=0;function frame(t){const dt=Math.min(.05,(t-last)/1000);last=t;step(dt,t/1000);animalTick(dt,t/1000);if(innerWidth!==vw||innerHeight!==vh)resize();ren.render(scene,cam);requestAnimationFrame(frame)}
+let vw=0,vh=0;function frame(t){const dt=Math.min(.05,(t-last)/1000);last=t;step(dt,t/1000);animalTick(dt,t/1000);if(innerWidth!==vw||innerHeight!==vh)resize();if(window.BW.SHOP)try{BW.SHOP.tick(dt,t/1000)}catch(e){if(!window.__shopErr){window.__shopErr=1;console.warn(e)}}ren.render(scene,cam);requestAnimationFrame(frame)}
 function resize(){vw=innerWidth;vh=innerHeight;ren.setSize(vw,vh,true);cam.aspect=vw/vh;cam.updateProjectionMatrix()}
 addEventListener("resize",resize);addEventListener("orientationchange",()=>setTimeout(resize,200));if(window.visualViewport)visualViewport.addEventListener("resize",resize);resize();
 ["gesturestart","gesturechange","gestureend"].forEach(e=>document.addEventListener(e,ev=>ev.preventDefault(),{passive:false}));document.addEventListener("dblclick",e=>e.preventDefault(),{passive:false});
