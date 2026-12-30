@@ -124,6 +124,7 @@ import {ANIMALS,showCard,hideCard,openBook,makeAnimal,animate as animateAnimal} 
 import {openFootball,openPlayground,openSandcastle,isOpen as playOpen} from "./play.js";
 import {openSport,sportFor,SPORTS,openPassport as openSportsPassport} from "./sports.js";
 import {HOMES,getHometown,ensureDefault,openPicker,htName,stateCardHTML} from "./hometown.js";
+import {initGraphics,buildPlaneModel,buildHeliModel} from "./graphics.js";
 const HT_SET=ensureDefault(),HTO=getHometown()||{id:"lincoln",name:"Lincoln"},HT=HTO.id,HTN=htName(HTO),HTL=HT==="lincoln",HOME_LL=(HOMES[HT]&&HOMES[HT].ll)||[39.83,-98.58];
 
 const W=128,H=48,CS=16,NC=W/CS; // world size, height, chunk
@@ -186,11 +187,12 @@ function unlocked(id){const B=BLOCKS[id];if(!B||!B.req)return true;return !!unlo
 
 // ---- scene ----
 const scene=new THREE.Scene();scene.background=new THREE.Color("#87ceeb");scene.fog=new THREE.Fog("#87ceeb",45,90);
-const cam=new THREE.PerspectiveCamera(70,1,.1,100);
-const ren=new THREE.WebGLRenderer({antialias:false,powerPreference:"high-performance"});ren.setPixelRatio(window.RCA_DPR?RCA_DPR(1.5):Math.min(1.5,devicePixelRatio||1));
+const cam=new THREE.PerspectiveCamera(70,1,.1,175);
+const ren=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});ren.setPixelRatio(window.RCA_DPR?RCA_DPR(1.5):Math.min(1.5,devicePixelRatio||1));
 const view=document.getElementById("view");view.appendChild(ren.domElement);
 const sun=new THREE.DirectionalLight("#fff8e1",1.1);sun.position.set(30,50,20);const hemi=new THREE.HemisphereLight("#ffffff","#7cb342",.9),amb=new THREE.AmbientLight("#ffffff",.25);scene.add(sun,hemi,amb);
-const mats={};function mat(id){if(mats[id])return mats[id];const B=BLOCKS[id];let m;if(B.glow)m=new THREE.MeshBasicMaterial({color:B.c,transparent:!!B.a,opacity:B.a||1,depthWrite:!B.a});else if(B.tex&&TEXF[id])m=new THREE.MeshLambertMaterial({map:pxTex(TEXF[id]),transparent:!!B.cut,alphaTest:B.cut?.5:0,side:B.cut?THREE.DoubleSide:THREE.FrontSide});else m=new THREE.MeshLambertMaterial({color:B.c||"#fff",transparent:!!B.a,opacity:B.a||1,depthWrite:!B.a});mats[id]=m;return m}
+let GFX=null;
+const mats={};function mat(id){if(mats[id])return mats[id];if(GFX){const m=GFX.createBlockMaterial(id,TEXF,pxTex);mats[id]=m;return m}const B=BLOCKS[id];let m;if(B.glow)m=new THREE.MeshBasicMaterial({color:B.c,transparent:!!B.a,opacity:B.a||1,depthWrite:!B.a});else if(B.tex&&TEXF[id])m=new THREE.MeshLambertMaterial({map:pxTex(TEXF[id]),transparent:!!B.cut,alphaTest:B.cut?.5:0,side:B.cut?THREE.DoubleSide:THREE.FrontSide});else m=new THREE.MeshLambertMaterial({color:B.c||"#fff",transparent:!!B.a,opacity:B.a||1,depthWrite:!B.a});mats[id]=m;return m}
 
 // ---- dense voxel world ----
 const vox=new Uint8Array(W*W*H);let base=null,count=0;
@@ -218,7 +220,7 @@ function rebuildChunk(c){
     for(let f=0;f<6;f++){const n=FN[f];if(get(x+n[0],y+n[1],z+n[2]))continue;const A=acc[id]||(acc[id]={p:[],n:[],u:[]});for(const v of FQ[f]){A.p.push(x+v[0],y+v[1],z+v[2]);A.n.push(n[0],n[1],n[2])}A.u.push(0,0,1,0,1,1,0,1)}}}
   for(const id in acc){const A=acc[id],nq=A.p.length/12,idx=new (nq*4>65000?Uint32Array:Uint16Array)(nq*6);for(let i=0;i<nq;i++){const b=i*4,j=i*6;idx[j]=b;idx[j+1]=b+1;idx[j+2]=b+2;idx[j+3]=b;idx[j+4]=b+2;idx[j+5]=b+3}
     const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(A.p,3));g.setAttribute("normal",new THREE.Float32BufferAttribute(A.n,3));g.setAttribute("uv",new THREE.Float32BufferAttribute(A.u,2));g.setIndex(new THREE.BufferAttribute(idx,1));g.computeBoundingSphere();
-    const m=new THREE.Mesh(g,mat(+id));m.userData.chunk=c.a+","+c.b;c.g.add(m)}
+    const m=new THREE.Mesh(g,mat(+id));m.userData.chunk=c.a+","+c.b;if(GFX)GFX.onChunkMesh(m,+id);c.g.add(m)}
   c.dirty=false;
 }
 function rebuildDirty(limit=3){const d=[];for(const c of chunks.values())if(c.dirty)d.push(c);if(!d.length)return 0;d.sort((p,q)=>Math.hypot(p.cx-P.x,p.cz-P.z)-Math.hypot(q.cx-P.x,q.cz-P.z));for(let i=0;i<Math.min(limit,d.length);i++)rebuildChunk(d[i]);return d.length}
@@ -519,15 +521,12 @@ const av=buildAvatar(scene);const reAv=s=>buildAvatarInto(av,s);
 const P={x:0,y:1,z:8,yaw:Math.PI,cy:0,cp:.7,vy:0,ground:true,fly:false,glide:false};
 
 // ---- vehicles ----
-function mkHeli(col){const g=new THREE.Group();bx(g,2,1.5,3.2,col,0,1.25,0);bx(g,1.8,1.1,.7,"#b3e5fc",0,1.45,1.6);bx(g,.5,.5,3.6,col,0,1.6,-3.2);bx(g,.15,1.1,.8,col,0,2.1,-4.8);
- for(const s of[-1,1]){bx(g,.2,.2,3.4,"#424242",s*.9,.15,0);bx(g,.15,.45,.15,"#424242",s*.9,.4,.9);bx(g,.15,.45,.15,"#424242",s*.9,.4,-.9)}
- const rotor=new THREE.Group();rotor.position.set(0,2.3,0);g.add(rotor);bx(rotor,7,.08,.35,"#212121",0,0,0);bx(rotor,.35,.08,7,"#212121",0,0,0);bx(g,.4,.35,.4,"#212121",0,2.1,0);
- const tail=new THREE.Group();tail.position.set(.2,2.1,-4.8);g.add(tail);bx(tail,.05,1.4,.25,"#212121",0,0,0);scene.add(g);return{g,rotor,tail}}
-function mkPlane(){const g=new THREE.Group();bx(g,1.1,1.1,4.6,"#fafafa",0,1.1,0);bx(g,.9,.9,.5,"#1e88e5",0,1.1,2.5);bx(g,.8,.5,1,"#b3e5fc",0,1.8,.9);bx(g,7,.15,1.3,"#fdd835",0,1.2,.5);bx(g,2.6,.12,.8,"#fdd835",0,1.4,-2);bx(g,.12,1.1,.8,"#e53935",0,2,-2.1);
- bx(g,.3,.5,.3,"#212121",-.8,.25,.8);bx(g,.3,.5,.3,"#212121",.8,.25,.8);bx(g,.3,.5,.3,"#212121",0,.4,-1.8);
- const rotor=new THREE.Group();rotor.position.set(0,1.1,2.8);g.add(rotor);bx(rotor,.15,2.2,.1,"#424242",0,0,0);scene.add(g);return{g,rotor,tail:null}}
+function mkHeli(col){return buildHeliModel(THREE,scene,col)}
+function mkPlane(){return buildPlaneModel(THREE,scene)}
 const VEH=[{t:"heli",n:"Home Helicopter",x:-6,z:-4,h:0,col:"#e53935"},{t:"heli",n:"Airport Helicopter",x:-42,z:-40,h:Math.PI,col:"#1e88e5"},{t:"plane",n:"Little Plane",x:-60,z:-48,h:Math.PI/2}];
 for(const v of VEH){Object.assign(v,v.t==="heli"?mkHeli(v.col):mkPlane());v.x0=v.x;v.z0=v.z;v.h0=v.h;v.s=0;v.spin=0}
+av.g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+GFX=initGraphics({THREE,ren,scene,cam,sun,hemi,amb,BLOCKS,TEXF:null,pxTex:null,VEH,groundTop,get,OX,OZ,av,P});
 function parkVehicles(){for(const v of VEH){v.y=groundTop(v.x,v.z);v.g.position.set(v.x,v.y,v.z);v.g.rotation.set(0,v.h,0)}}
 let ride=null,topView=false,landing=false;const hold={up:0,down:0,fast:0,slow:0};
 
@@ -834,7 +833,7 @@ function step(dt,t){
   if(ride&&nearV){nearV=null;getInBtn.classList.add("hidden")}
   {const nw=performance.now();for(const o of _fd){const hit=!ride&&nw-o.userData.ft<150,m=o.material;m.opacity+=((hit?.22:(o.userData.om.opacity))-m.opacity)*Math.min(1,dt*10);m.depthWrite=m.opacity>.95;if(!hit&&Math.abs(m.opacity-o.userData.om.opacity)<.02){m.dispose();o.material=o.userData.om;o.userData.fm=0;_fd.delete(o)}}}
   // view distance + culling of far chunks
-  const far=ride?(topView?150:170):100;if(cam.far!==far){cam.far=far;cam.updateProjectionMatrix();scene.fog.near=ride?80:45;scene.fog.far=far-10}
+  const far=ride?(topView?210:240):175;if(cam.far!==far){cam.far=far;cam.updateProjectionMatrix();scene.fog.near=ride?92:55;scene.fog.far=ride?205:135}
   for(const c of chunks.values())c.g.visible=Math.hypot(c.cx-cam.position.x,c.cz-cam.position.z)<far+12;
   rebuildDirty(ride?3:2);
   // landmark popup
@@ -844,8 +843,8 @@ function step(dt,t){
   try{advTick(dt)}catch(e){console.warn(e)}
   if(away&&!realm)peopleStep(t);if(!(ride&&ride.t==="plane"))updSmoke(dt);
 }
-let vw=0,vh=0;function frame(t){const dt=Math.min(.05,(t-last)/1000);last=t;step(dt,t/1000);animalTick(dt,t/1000);if(innerWidth!==vw||innerHeight!==vh)resize();if(window.BW.SHOP)try{BW.SHOP.tick(dt,t/1000)}catch(e){if(!window.__shopErr){window.__shopErr=1;console.warn(e)}}ren.render(scene,cam);requestAnimationFrame(frame)}
-function resize(){vw=innerWidth;vh=innerHeight;ren.setSize(vw,vh,true);cam.aspect=vw/vh;cam.updateProjectionMatrix()}
+let vw=0,vh=0;function frame(t){const dt=Math.min(.05,(t-last)/1000);last=t;step(dt,t/1000);animalTick(dt,t/1000);if(innerWidth!==vw||innerHeight!==vh)resize();if(window.BW.SHOP)try{BW.SHOP.tick(dt,t/1000)}catch(e){if(!window.__shopErr){window.__shopErr=1;console.warn(e)}}if(GFX){GFX.tick(dt,t/1000,{ride,away,realm});GFX.render()}else ren.render(scene,cam);requestAnimationFrame(frame)}
+function resize(){vw=innerWidth;vh=innerHeight;ren.setSize(vw,vh,true);cam.aspect=vw/vh;cam.updateProjectionMatrix();if(GFX)GFX.onResize(vw,vh)}
 addEventListener("resize",resize);addEventListener("orientationchange",()=>setTimeout(resize,200));if(window.visualViewport)visualViewport.addEventListener("resize",resize);resize();
 ["gesturestart","gesturechange","gestureend"].forEach(e=>document.addEventListener(e,ev=>ev.preventDefault(),{passive:false}));document.addEventListener("dblclick",e=>e.preventDefault(),{passive:false});
 document.addEventListener("touchmove",e=>{if(!e.target.closest("#hotbar,#gopanel,.card2,.abPan,.abOv,#dzOv"))e.preventDefault()},{passive:false});
@@ -1556,14 +1555,14 @@ renderAdvBar();
 // boot
 let all0={};try{all0=JSON.parse(localStorage.getItem(KEYW)||"{}")}catch(e){}slot=all0.slot||0;
 cityMeshes();document.querySelectorAll(".htn").forEach(e=>e.textContent=HTN);if(!HTL){const f=document.getElementById("htFam");if(f)f.remove()}
-loadSlot(slot);if(!HT_SET)setTimeout(()=>openPicker(()=>location.reload(),{first:true}),400);document.getElementById("btnSlot").textContent="💾 Slot "+(slot+1);
+loadSlot(slot);if(GFX)GFX.buildInWorldProps();if(!HT_SET)setTimeout(()=>openPicker(()=>location.reload(),{first:true}),400);document.getElementById("btnSlot").textContent="💾 Slot "+(slot+1);
 requestAnimationFrame(frame);
 if(window.Music)Music.play("build");
 
 document.getElementById("btnChar").onclick=()=>openDressUp({onChange:reAv});
 {const eb=document.getElementById("vEasy");const sh=()=>{eb.querySelector("small").textContent=EASY?"Easy ON":"Easy OFF";eb.classList.toggle("on",EASY)};sh();eb.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();EASY=!EASY;localStorage.setItem("realcraft_easyfly",EASY?"1":"0");sh();toast(EASY?"🪶 Easy flying ON: the plane flies itself level, helps you reach rings and pulls up near the ground.":"🛩️ Easy flying OFF: full manual control!")})}
 window.BW={PLAYS,FLY:{vstep,nearRing,ringOK,inp,hold,VEH,getIn,exitNow,ride:()=>ride,rings:()=>RINGS,got:()=>ringGot,destRings:()=>destRings,audit:()=>ringAudit,setEasy:b=>EASY=b,doTrick,trick:()=>trick,dest:k=>{away=k;document.body.classList.add("away");destVehicles(false);const info=genDest(k);rebuildNear(60);return info},places:()=>Object.keys(DB)},goFarm,FM:()=>FMX,nearFarm:()=>nearFarm,goSH,SH:()=>SHX,nearSH:()=>nearSH,goSport,openSport,destSport:()=>destSport,openFootball,openPlayground,openSandcastle,enterSchool,openGradePicker,nearSchool:()=>nearSchool,HT,HTN,HOMES,openCityCard,showHomeFact,openHomeLearn,av,openDressUp,loadAvatar,GO,LM,VEH,get,set,P,world,unlocks,unlocked,placeCar,loadSlot,saveNow,doAction,mode:()=>mode,sel:()=>sel,setSel:i=>{sel=i;renderHotbar()},setMode:m=>{mode=m},target:()=>target,BLOCKS,rebuildDirty,chunks,getIn,getOut,exitNow,goTo,hold,ride:()=>ride,toggleTop,groundTop,rings:()=>ringGot,cam,ren,travel,flyHome,doTrick,trick:()=>trick,away:()=>away,PLACES,openPassport,openLearn,loadPP,cycleSmoke,DB,people:()=>people};
-Object.assign(window.BW,{scene,sun,hemi,amb,THREE,KEYA,toast,openOv,closeOv,addStars,beep,advSay,renderAdvBar,renderHotbar,collide,inp,FMX:()=>FMX,ADV,ITM,RC,enterRealm,leaveRealm,realm:()=>realm,mineHit,gainItem,craft,buildPortal,portalMenu,mineLevel,openAdv,MJ:()=>MJ,checkQ,AQ,saveADV,pickBlock,setTarget:t=>{target=t},rStars:()=>rStars,RINFO:()=>RINFO,av,saveSoon,saveNow,H,OX,OZ,rebuildNear,dirtyChunk:typeof dirtyChunk==="function"?dirtyChunk:null,NSB,solid,ride:()=>ride,away:()=>away});
+Object.assign(window.BW,{scene,sun,hemi,amb,THREE,KEYA,toast,openOv,closeOv,addStars,beep,advSay,renderAdvBar,renderHotbar,collide,inp,FMX:()=>FMX,ADV,ITM,RC,enterRealm,leaveRealm,realm:()=>realm,mineHit,gainItem,craft,buildPortal,portalMenu,mineLevel,openAdv,MJ:()=>MJ,checkQ,AQ,saveADV,pickBlock,setTarget:t=>{target=t},rStars:()=>rStars,RINFO:()=>RINFO,av,saveSoon,saveNow,H,OX,OZ,rebuildNear,dirtyChunk:typeof dirtyChunk==="function"?dirtyChunk:null,NSB,solid,ride:()=>ride,away:()=>away,GFX});
 
 </script>
 <script>

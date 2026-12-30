@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="viewport-fit=cover,width=device-width,initial-scale=1"><script src="mobile.js"></script>
 <link rel="icon" href="data:,">
-<title>Real Craft Adventures</title>
+<title>Real Craft Adventures (Preview)</title>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
@@ -72,10 +72,11 @@ small{font-size:9px;color:#ccc}
 @media (max-width:520px){.hhead #hubTitle{display:none}.hhead{gap:4px}.hic{width:40px}.xp{display:none}}@media (max-height:520px){.hhead{min-height:44px}.hhead #hubTitle{font-size:11px}}
 a.ideal{display:block;margin:2px auto 0;font-size:8px;color:#a5d6a7;opacity:.7;text-decoration:underline;padding:4px}
 .tut b.big{font-size:56px;display:block;text-align:center;margin:6px 0}
+.prevPill{display:inline-block;background:#111827;color:#ffe082;border:2px solid #ffca28;border-radius:999px;padding:3px 9px;font:bold 10px system-ui,sans-serif;letter-spacing:.4px;vertical-align:middle;margin-left:6px}
 </style></head><body>
 <header><h1 id="title"></h1><div id="stats"></div><div class="bar"><div id="xpbar"></div></div></header>
 <div id="hub" class="hidden"><div class="hubin">
-<div class="hhead"><b id="hubTitle"></b><span id="hubHello"></span><span class="hstat" id="hubStars">⭐ 0</span><button class="hic" id="hubDaily" title="Daily chest">🎁</button><button class="hic" id="hubToday" title="Today's adventure">🌟</button><button class="hic" onclick="tutorial(0)" title="How to play">❓</button></div>
+<div class="hhead"><b id="hubTitle"></b><span class="prevPill">✨ Preview</span><span id="hubHello"></span><span class="hstat" id="hubStars">⭐ 0</span><button class="hic" id="hubDaily" title="Daily chest">🎁</button><button class="hic" id="hubToday" title="Today's adventure">🌟</button><button class="hic" onclick="tutorial(0)" title="How to play">❓</button></div>
 <div class="tiles" id="tiles">
 <button class="t tw" id="hubBW" style="--c:#00897b" onclick="location.href='buildworld.html'"><b>🌍</b><span>Build World</span><small id="bwSub">Create in Lincoln</small></button>
 <button class="t" style="--c:#43a047" onclick="closeHub()"><b>🗺️</b><span>Adventures</span></button>
